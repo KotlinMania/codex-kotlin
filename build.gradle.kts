@@ -113,12 +113,7 @@ val intellijCoroutinesVersion =
 val projectDependencyHandler = project.dependencies
 configurations.configureEach {
     if (name == "swiftExportClasspath") {
-        dependencies.add(projectDependencyHandler.create("org.jetbrains.kotlin:swift-export-embeddable:$kotlinVersion"))
-        dependencies.add(
-            projectDependencyHandler.create(
-                "org.jetbrains.intellij.deps.kotlinx:kotlinx-coroutines-core-jvm:$intellijCoroutinesVersion",
-            ),
-        )
+        dependencies.add(projectDependencyHandler.create("io.github.kotlinmania:swift-export-embeddable:2.4.20-km.4"))
     }
     if (name.contains("androidDeviceTest", ignoreCase = true) ||
         (name.contains("Android", ignoreCase = true) && name.endsWith("RuntimeClasspath"))
@@ -588,12 +583,10 @@ detekt {
     parallel = true
 }
 
-tasks.withType<io.gitlab.arturbosch.detekt.Detekt>().configureEach {
+tasks.withType<dev.detekt.gradle.Detekt>().configureEach {
     reports {
         html.required.set(true)
         sarif.required.set(true)
-        txt.required.set(false)
-        xml.required.set(false)
     }
 }
 
@@ -615,7 +608,7 @@ ktlint {
 
 if (benchmarkEnabled) {
     tasks
-        .withType<io.gitlab.arturbosch.detekt.Detekt>()
+        .withType<dev.detekt.gradle.Detekt>()
         .matching {
             it.name.contains("BenchmarkBenchmark")
         }.configureEach {
@@ -631,7 +624,7 @@ if (benchmarkEnabled) {
 }
 
 tasks.named("check") {
-    dependsOn(tasks.withType<io.gitlab.arturbosch.detekt.Detekt>())
+    dependsOn(tasks.withType<dev.detekt.gradle.Detekt>())
     dependsOn(tasks.named("ktlintCheck"))
     // Android host unit tests run here alongside the tests that check -> allTests
     // already executes (jvm, macosArm64, the Apple simulators, js, wasmJs,
@@ -673,11 +666,10 @@ rootProject.extensions.configure<YarnRootEnvSpec>("kotlinYarnSpec") { version.se
 rootProject.extensions.configure<WasmYarnRootEnvSpec>("kotlinWasmYarnSpec") { version.set(wasmYarnVersion) }
 
 rootProject.extensions.configure<YarnRootExtension>("kotlinYarn") {
-    project.properties
-        .filterKeys { it.startsWith("yarn.resolution.") }
+    providers.gradlePropertiesPrefixedBy("yarn.resolution.").getOrElse(emptyMap())
         .forEach { (key, value) ->
             val pkg = key.removePrefix("yarn.resolution.")
-            val ver = value as? String ?: return@forEach
+            val ver = value
             resolution(pkg, ver)
             resolution("**/$pkg", ver)
         }
@@ -1018,13 +1010,13 @@ tasks.register("swiftExportSmokeTest") {
 
         execOperations
             .exec {
-                workingDir = layout.projectDirectory.dir("swift-test-harness").asFile
+                workingDir = layout.projectDirectory.dir("src/swift/swift-test-harness").asFile
                 commandLine("swift", "package", "reset")
             }.assertNormalExitValue()
 
         execOperations
             .exec {
-                workingDir = layout.projectDirectory.dir("swift-test-harness").asFile
+                workingDir = layout.projectDirectory.dir("src/swift/swift-test-harness").asFile
                 commandLine("swift", "test")
             }.assertNormalExitValue()
     }
@@ -1085,3 +1077,107 @@ val fullTargetBuildTaskNames =
 tasks.named("build") {
     dependsOn(fullTargetBuildTaskNames)
 }
+
+// Template source layout; custom source-set names and dependency edges remain project-owned.
+kotlin {
+    sourceSets.configureEach {
+        val sourceDirectories = mapOf(
+            "androidDeviceTest" to "src/android/jvm/androidDeviceTest",
+            "androidHostTest" to "src/android/jvm/androidHostTest",
+            "androidMain" to "src/android/jvm/androidMain",
+            "androidNativeArm32Main" to "src/android/native/androidNativeArm32Main",
+            "androidNativeArm64Main" to "src/android/native/androidNativeArm64Main",
+            "androidNativeArm64Test" to "src/android/native/androidNativeArm64Test",
+            "androidNativeMain" to "src/android/native/androidNativeMain",
+            "androidNativeTest" to "src/android/native/androidNativeTest",
+            "androidNativeX64Main" to "src/android/native/androidNativeX64Main",
+            "androidNativeX64Test" to "src/android/native/androidNativeX64Test",
+            "androidNativeX86Main" to "src/android/native/androidNativeX86Main",
+            "androidTest" to "src/android/jvm/androidTest",
+            "apple64Main" to "src/apple/apple64Main",
+            "apple64Test" to "src/apple/apple64Test",
+            "appleLeafMain" to "src/apple/appleLeafMain",
+            "appleMain" to "src/apple/appleMain",
+            "appleTest" to "src/apple/appleTest",
+            "blockingMain" to "src/common/blockingMain",
+            "blockingTest" to "src/common/blockingTest",
+            "browserMain" to "src/js/browserMain",
+            "browserTest" to "src/js/browserTest",
+            "commonBenchmark" to "src/common/commonBenchmark",
+            "commonMain" to "src/common/commonMain",
+            "commonTest" to "src/common/commonTest",
+            "desktopMain" to "src/common/desktopMain",
+            "filesystemTest" to "src/common/filesystemTest",
+            "hostNativeTest" to "src/native/hostNativeTest",
+            "hostSystemMain" to "src/common/hostSystemMain",
+            "hostSystemTest" to "src/common/hostSystemTest",
+            "iosArm64Main" to "src/apple/ios/iosArm64Main",
+            "iosArm64Test" to "src/apple/ios/iosArm64Test",
+            "iosMain" to "src/apple/ios/iosMain",
+            "iosSimulatorArm64Main" to "src/apple/ios/iosSimulatorArm64Main",
+            "iosSimulatorArm64Test" to "src/apple/ios/iosSimulatorArm64Test",
+            "iosTest" to "src/apple/ios/iosTest",
+            "iosX64Main" to "src/apple/ios/iosX64Main",
+            "jsMain" to "src/js/jsMain",
+            "jsTest" to "src/js/jsTest",
+            "jvmAndAndroidMain" to "src/common/jvmAndAndroidMain",
+            "jvmAndAndroidTest" to "src/common/jvmAndAndroidTest",
+            "jvmBenchmark" to "src/jvm/jvmBenchmark",
+            "jvmConsumerTest" to "src/jvm/jvmConsumerTest",
+            "jvmMain" to "src/jvm/jvmMain",
+            "jvmTest" to "src/jvm/jvmTest",
+            "linuxArm64Main" to "src/native/linux/linuxArm64Main",
+            "linuxArm64Test" to "src/native/linux/linuxArm64Test",
+            "linuxLikeMain" to "src/native/linux/linuxLikeMain",
+            "linuxMain" to "src/native/linux/linuxMain",
+            "linuxTest" to "src/native/linux/linuxTest",
+            "linuxX64Main" to "src/native/linux/linuxX64Main",
+            "linuxX64Test" to "src/native/linux/linuxX64Test",
+            "macosArm64Main" to "src/apple/macos/macosArm64Main",
+            "macosArm64Test" to "src/apple/macos/macosArm64Test",
+            "macosMain" to "src/apple/macos/macosMain",
+            "macosTest" to "src/apple/macos/macosTest",
+            "macosX64Main" to "src/apple/macos/macosX64Main",
+            "mingwMain" to "src/native/mingw/mingwMain",
+            "mingwTest" to "src/native/mingw/mingwTest",
+            "mingwX64Main" to "src/native/mingw/mingwX64Main",
+            "mingwX64Test" to "src/native/mingw/mingwX64Test",
+            "nativeMain" to "src/native/nativeMain",
+            "nativeTest" to "src/native/nativeTest",
+            "nodeMain" to "src/js/nodeMain",
+            "nodeTest" to "src/js/nodeTest",
+            "nonPosixMain" to "src/native/nonPosixMain",
+            "nonWinMain" to "src/native/nonWinMain",
+            "posixMain" to "src/native/posix/posixMain",
+            "posixTest" to "src/native/posix/posixTest",
+            "tvosArm64Main" to "src/apple/tvos/tvosArm64Main",
+            "tvosArm64Test" to "src/apple/tvos/tvosArm64Test",
+            "tvosMain" to "src/apple/tvos/tvosMain",
+            "tvosSimulatorArm64Main" to "src/apple/tvos/tvosSimulatorArm64Main",
+            "tvosSimulatorArm64Test" to "src/apple/tvos/tvosSimulatorArm64Test",
+            "tvosTest" to "src/apple/tvos/tvosTest",
+            "wasmJsMain" to "src/js/wasm/wasmJsMain",
+            "wasmJsTest" to "src/js/wasm/wasmJsTest",
+            "wasmWasiMain" to "src/js/wasm/wasmWasiMain",
+            "wasmWasiTest" to "src/js/wasm/wasmWasiTest",
+            "watchosArm32Main" to "src/apple/watchos/watchosArm32Main",
+            "watchosArm64Main" to "src/apple/watchos/watchosArm64Main",
+            "watchosDeviceArm64Main" to "src/apple/watchos/watchosDeviceArm64Main",
+            "watchosDeviceArm64Test" to "src/apple/watchos/watchosDeviceArm64Test",
+            "watchosMain" to "src/apple/watchos/watchosMain",
+            "watchosSimulatorArm64Main" to "src/apple/watchos/watchosSimulatorArm64Main",
+            "watchosSimulatorArm64Test" to "src/apple/watchos/watchosSimulatorArm64Test",
+            "watchosTest" to "src/apple/watchos/watchosTest",
+            "webMain" to "src/js/webMain",
+            "webTest" to "src/js/webTest",
+        )
+        val sourceRoot = sourceDirectories[name] ?: "src/$name"
+        kotlin.setSrcDirs(kotlin.srcDirs.filter { it != file("src/$name/kotlin") && it != file("$sourceRoot/kotlin") } + file("$sourceRoot/kotlin"))
+        resources.setSrcDirs(resources.srcDirs.filter { it != file("src/$name/resources") && it != file("$sourceRoot/resources") } + file("$sourceRoot/resources"))
+    }
+}
+
+// Match the template policy for compiler-generated Swift Export main sources.
+tasks.withType<org.jetbrains.kotlin.gradle.tasks.KotlinNativeCompile>()
+    .matching { it.name.startsWith("compileSwiftExportMain") }
+    .configureEach { compilerOptions.freeCompilerArgs.add("-Xwarning-level=UNCHECKED_CAST:disabled") }

@@ -2,7 +2,7 @@
 
 ## Overview
 
-The `codex-rs/protocol` crate has been ported to Kotlin under `src/nativeMain/kotlin/ai/solace/coder/protocol`. This report verifies 1:1 mapping between Rust and Kotlin files.
+The `codex-rs/protocol` crate has been ported to Kotlin under `src/native/nativeMain/kotlin/ai/solace/coder/protocol`. This report verifies 1:1 mapping between Rust and Kotlin files.
 
 ## File Mapping
 

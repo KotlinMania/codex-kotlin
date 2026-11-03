@@ -270,7 +270,7 @@ suspend fun streamRequest(req: Request): Result<ResponseStream> {
 ## Resources
 
 - **Rust source**: `codex-rs/` directory
-- **Kotlin target**: `src/nativeMain/kotlin/ai/solace/coder/` directory
+- **Kotlin target**: `src/native/nativeMain/kotlin/ai/solace/coder/` directory
 - **Guidelines**: `ratatui-kotlin/CLAUDE.md` and `AGENTS.md`
 - **Status docs**: `docs/codex-api-port-status.md`, `docs/protocol-port-verification.md`
 

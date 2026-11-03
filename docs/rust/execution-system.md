@@ -74,7 +74,7 @@ Manages sandbox policy application and transformation.
 
 ### Linux - Landlock Sandbox
 
-**Location:** `src/linuxX64Main/kotlin/ai/solace/coder/exec/sandbox/LinuxSandbox.kt`
+**Location:** `src/native/linux/linuxX64Main/kotlin/ai/solace/coder/exec/sandbox/LinuxSandbox.kt`
 
 **Features:**
 - Landlock ABI v4 support
@@ -82,7 +82,7 @@ Manages sandbox policy application and transformation.
 - Network access restrictions
 - Path-based sandboxing
 
-**C Interop:** `src/linuxX64Main/resources/landlock.def`
+**C Interop:** `src/native/linux/linuxX64Main/resources/landlock.def`
 
 **Key Constants:**
 ```kotlin
@@ -98,7 +98,7 @@ LANDLOCK_ACCESS_NET_CONNECT_TCP = 0x02
 
 ### macOS - Seatbelt Sandbox
 
-**Location:** `src/macosArm64Main/kotlin/ai/solace/coder/exec/sandbox/MacosSandbox.kt`
+**Location:** `src/apple/macos/macosArm64Main/kotlin/ai/solace/coder/exec/sandbox/MacosSandbox.kt`
 
 **Features:**
 - Dynamic Seatbelt profile generation
@@ -106,7 +106,7 @@ LANDLOCK_ACCESS_NET_CONNECT_TCP = 0x02
 - Network access management
 - macOS-specific directory parameters
 
-**C Interop:** `src/macosArm64Main/resources/sandbox.def`
+**C Interop:** `src/apple/macos/macosArm64Main/resources/sandbox.def`
 
 **Profile Structure:**
 ```
@@ -124,7 +124,7 @@ LANDLOCK_ACCESS_NET_CONNECT_TCP = 0x02
 
 ### Windows - Job Objects Sandbox
 
-**Location:** `src/mingwX64Main/kotlin/ai/solace/coder/exec/sandbox/WindowsSandbox.kt`
+**Location:** `src/native/mingw/mingwX64Main/kotlin/ai/solace/coder/exec/sandbox/WindowsSandbox.kt`
 
 **Features:**
 - Job Object-based process containment
@@ -252,7 +252,7 @@ fun executeWithFlow(params: ExecParams): Flow<ExecOutputChunk>
 
 ### Unit Tests
 
-**Location:** `src/nativeTest/kotlin/ai/solace/coder/exec/process/ExecTest.kt`
+**Location:** `src/native/nativeTest/kotlin/ai/solace/coder/exec/process/ExecTest.kt`
 
 **Coverage:**
 - Data structure validation

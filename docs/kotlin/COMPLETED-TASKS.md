@@ -9,7 +9,7 @@ e# Completed Tasks - Session Summary
 
 ### 2. Created Complete codex-api Port
 - **Action**: Ported entire codex-rs/codex-api crate to Kotlin
-- **Location**: `src/nativeMain/kotlin/ai/solace/coder/api/`
+- **Location**: `src/native/nativeMain/kotlin/ai/solace/coder/api/`
 - **Files Created**: 16 Kotlin files covering all modules
 - **Integration**: Used Ktor for HTTP, kotlinx.serialization for JSON
 - **Status**: Compiles successfully, ready for SSE implementation

@@ -5,10 +5,10 @@ This document summarizes the conversion of core protocol types from `codex-rs/pr
 
 ## Files Created
 
-### 1. `src/nativeMain/kotlin/ai/solace/coder/protocol/Protocol.kt` (1599 lines)
+### 1. `src/native/nativeMain/kotlin/ai/solace/coder/protocol/Protocol.kt` (1599 lines)
 Main protocol definitions file containing all core types.
 
-### 2. `src/nativeTest/kotlin/ai/solace/coder/protocol/ProtocolTest.kt` (531 lines)
+### 2. `src/native/nativeTest/kotlin/ai/solace/coder/protocol/ProtocolTest.kt` (531 lines)
 Comprehensive unit tests covering all protocol types with serialization round-trip tests.
 
 ## Types Converted

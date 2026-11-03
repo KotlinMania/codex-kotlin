@@ -5,7 +5,7 @@
 ### 1. codex-api Port (NEW)
 **Status**: ✅ Initial scaffolding complete with Ktor integration
 
-Created 16 new Kotlin files under `src/nativeMain/kotlin/ai/solace/coder/api/`:
+Created 16 new Kotlin files under `src/native/nativeMain/kotlin/ai/solace/coder/api/`:
 - **auth/** - AuthProvider interface and addAuthHeaders with Ktor HttpRequestBuilder
 - **error/** - ApiError sealed class (all error types)
 - **provider/** - Provider, WireApi, RetryConfig with Ktor integration

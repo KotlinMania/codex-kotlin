@@ -121,7 +121,7 @@ ktreesitter-kotlin/ktreesitter-plugin/bin/
 
 # Swift Package Manager / Xcode workspace state.
 #
-# `swift-test-harness/` is a real SPM package that exercises the Kotlin
+# `src/swift/swift-test-harness/` is a real SPM package that exercises the Kotlin
 # Swift Export pipeline against the artifacts produced by
 # `embedSwiftExportForXcode`. Its `Package.swift`, `Tests/`, and
 # per-package `.gitignore` (which ignores its own `.build/`) are all
@@ -137,3 +137,51 @@ DerivedData/
 *.xcuserstate
 *.xcworkspace/xcuserdata/
 *.xcodeproj/xcuserdata/
+
+# Java build helper sources use a package named build, not an output directory.
+!buildSrc/src/main/java/io/github/kotlinmania/build/
+!buildSrc/src/test/java/io/github/kotlinmania/build/
+
+# Template build layout and generated files.
+.gradle/
+.kotlin/
+*.class
+*.jar
+*.war
+*.ear
+!gradle/wrapper/gradle-wrapper.jar
+*.iml
+tmp/
+!tmp/.gitkeep
+port_lint_proposed_changes.md
+ast_distance_*.txt
+deep_symbol_inventory.txt
+direct-translation/
+*.stderr
+*.o.tmp
+**/src/native/interop/cinterop/*.a
+*.lock
+kotlin-js-store/*
+!kotlin-js-store/package.json
+!kotlin-js-store/yarn.lock
+!kotlin-js-store/wasm/
+!kotlin-js-store/wasm/yarn.lock
+tools/ast_distance/ast_distance
+tools/ast_distance/build/
+tools/
+*.hprof
+java_pid*.hprof
+__pycache__/
+*.pyc
+/.android-sdk/
+**/.android-sdk/
+**/.build/
+node_modules/
+package-lock.json
+!**/native/node-*/package-lock.json
+!**/src/js/node-*/**/package-lock.json
+!buildSrc/
+!buildSrc/src/
+!buildSrc/src/**
+!buildSrc/build.gradle.kts
+!buildSrc/settings.gradle.kts

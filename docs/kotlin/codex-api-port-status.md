@@ -1,6 +1,6 @@
 # codex-api Port to Kotlin
 
-This document tracks the progress of porting `codex-rs/codex-api` to Kotlin Multiplatform Native under `src/nativeMain/kotlin/ai/solace/coder/api`.
+This document tracks the progress of porting `codex-rs/codex-api` to Kotlin Multiplatform Native under `src/native/nativeMain/kotlin/ai/solace/coder/api`.
 
 ## Port Status
 
