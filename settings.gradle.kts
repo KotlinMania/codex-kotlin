@@ -1,5 +1,4 @@
 pluginManagement {
-    // kotlinmania:maven-mode:v1 begin
     val mavenProperties =
         java.util.Properties().apply {
             val source = settingsDir.resolve("maven.properties")
@@ -13,32 +12,31 @@ pluginManagement {
             .gradleProperty("project.repositories.mavenLocal")
             .map { it.trim().toBooleanStrict() }
             .getOrElse(false)
-    val configuredLocalRepository =
-        mavenProperties
-            .getProperty("maven.localRepository")
-            ?.trim()
-            ?.takeIf { it.isNotEmpty() }
-            ?.let { File(it) }
-            ?: File(System.getProperty("user.home"), ".m2/repository")
-    require(configuredLocalRepository.isAbsolute) { "maven.localRepository must be an absolute path" }
     val localRepository =
         if (localMavenValidation) {
-            val requested = providers.systemProperty("maven.repo.local").orNull
-            require(requested != null && File(requested).isAbsolute) {
+            val localMavenPath = providers.systemProperty("maven.repo.local").orNull
+            require(localMavenPath != null && File(localMavenPath).isAbsolute) {
                 "Local Maven validation requires -Dmaven.repo.local=/absolute/path/to/isolated-repository"
             }
-            File(requested)
+            File(localMavenPath)
         } else {
-            configuredLocalRepository
+            val configured =
+                mavenProperties
+                    .getProperty("maven.localRepository")
+                    ?.trim()
+                    ?.takeIf { it.isNotEmpty() }
+                    ?.let { File(it) }
+                    ?: File(System.getProperty("user.home"), ".m2/repository")
+            require(configured.isAbsolute) { "maven.localRepository must be an absolute path" }
+            configured
         }
-    // Ordinary mode comes from the file. Explicit validation retains its isolated command-line path.
+
     System.setProperty("maven.repo.local", localRepository.absolutePath)
     settings.extra["mavenLocalEnabled"] = localMaven
     settings.extra["mavenLocalValidation"] = localMavenValidation
-    // kotlinmania:maven-mode:v1 end
 
     repositories {
-        if (localMaven && !localMavenValidation) mavenLocal()
+        if (localMaven) mavenLocal()
         google()
         mavenCentral()
         gradlePluginPortal()
@@ -56,10 +54,9 @@ dependencyResolutionManagement {
         require(localMavenPath != null && File(localMavenPath).isAbsolute) {
             "Local Maven validation requires -Dmaven.repo.local=/absolute/path/to/isolated-repository"
         }
-        // Kotlin's Node/Yarn setup temporarily adds project repositories.
-        // Keep dependency resolution in settings, with their distribution
-        // repositories declared below, instead of rejecting those additions.
         repositoriesMode.set(RepositoriesMode.PREFER_SETTINGS)
+    } else {
+        repositoriesMode.set(RepositoriesMode.PREFER_PROJECT)
     }
     repositories {
         if (localMavenValidation) {
@@ -69,8 +66,9 @@ dependencyResolutionManagement {
                 }
                 filter { includeGroup("io.github.kotlinmania") }
             }
+        } else if (localMavenEnabled) {
+            mavenLocal()
         }
-        if (!localMavenValidation && localMavenEnabled) mavenLocal()
         google()
         mavenCentral()
         if (localMavenValidation) {
@@ -86,13 +84,16 @@ dependencyResolutionManagement {
                 metadataSources { artifact() }
                 content { includeModule("com.yarnpkg", "yarn") }
             }
+            ivy("https://github.com/WebAssembly/binaryen/releases/download") {
+                name = "Binaryen Distributions"
+                patternLayout { artifact("version_[revision]/binaryen-version_[revision]-[classifier].[ext]") }
+                metadataSources { artifact() }
+                content { includeModule("com.github.webassembly", "binaryen") }
+            }
         }
     }
 }
 
-rootProject.name = "codex-kotlin"
-
-// kotlinmania:maven-project-repositories:v1 begin
 gradle.beforeProject {
     if (!localMavenValidation) {
         repositories {
@@ -102,17 +103,11 @@ gradle.beforeProject {
         }
     }
     buildscript.repositories {
-        if (localMavenValidation) {
-            exclusiveContent {
-                forRepository { mavenLocal { name = "kotlinManiaLocalValidation" } }
-                filter { includeGroup("io.github.kotlinmania") }
-            }
-        } else if (localMavenEnabled) {
-            mavenLocal()
-        }
+        if (localMavenEnabled) mavenLocal()
         google()
         mavenCentral()
         gradlePluginPortal()
     }
 }
-// kotlinmania:maven-project-repositories:v1 end
+
+rootProject.name = providers.gradleProperty("project.name").get()
